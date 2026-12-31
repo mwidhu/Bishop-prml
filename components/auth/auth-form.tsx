@@ -6,14 +6,23 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { executeRecaptcha } from "@/lib/recaptcha-client";
 import { announceAuthChange } from "@/components/layout/header";
+import { ResendVerificationButton } from "@/components/auth/resend-verification-button";
 
 type Props = { mode: "login" | "register" };
-type ApiResult = { error?: { message?: string } };
+type ApiResult = {
+  data?: { email?: string };
+  error?: { code?: string; message?: string };
+};
 
 export function AuthForm({ mode }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [verificationEmail, setVerificationEmail] = useState("");
+  const [registrationComplete, setRegistrationComplete] = useState<{
+    email: string;
+    emailSent: boolean;
+  } | null>(null);
   const registering = mode === "register";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -36,7 +45,28 @@ export function AuthForm({ mode }: Props) {
       });
       const result = (await response.json()) as ApiResult;
       if (!response.ok) {
+        if (
+          registering &&
+          (result.error?.code === "EMAIL_DELIVERY_FAILED" ||
+            result.error?.code === "EMAIL_VERIFICATION_SETUP_FAILED")
+        ) {
+          setRegistrationComplete({
+            email: String(formData.get("email") ?? ""),
+            emailSent: false,
+          });
+          return;
+        }
+        if (!registering && result.error?.code === "EMAIL_NOT_VERIFIED") {
+          setVerificationEmail(String(formData.get("email") ?? ""));
+        }
         setMessage(result.error?.message ?? "Could not complete the request.");
+        return;
+      }
+      if (registering) {
+        setRegistrationComplete({
+          email: result.data?.email ?? String(formData.get("email") ?? ""),
+          emailSent: true,
+        });
         return;
       }
       announceAuthChange();
@@ -49,6 +79,34 @@ export function AuthForm({ mode }: Props) {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (registrationComplete) {
+    return (
+      <section className="auth-card">
+        <p className="section-kicker">Bishop PRML Academy</p>
+        <h1>Check your email</h1>
+        <p className="auth-intro" role="status">
+          Your account has been created! Please check your email and click the
+          verification link to activate your Bishop PRML Academy account.
+        </p>
+        <p className="verification-address">
+          Verification email for <strong>{registrationComplete.email}</strong>
+        </p>
+        {!registrationComplete.emailSent && (
+          <p className="form-message" role="alert">
+            We could not send the first email. You can request another below.
+          </p>
+        )}
+        <ResendVerificationButton
+          email={registrationComplete.email}
+          startCooldown={registrationComplete.emailSent}
+        />
+        <p className="auth-switch">
+          Already verified? <Link href="/login">Sign in</Link>
+        </p>
+      </section>
+    );
   }
 
   return (
@@ -95,6 +153,12 @@ export function AuthForm({ mode }: Props) {
           <p className="form-message" role="alert">
             {message}
           </p>
+        )}
+        {!registering && verificationEmail && (
+          <div className="verification-login-help">
+            <p>Verify this email address before signing in.</p>
+            <ResendVerificationButton email={verificationEmail} />
+          </div>
         )}
         <button className="primary-button" type="submit" disabled={busy}>
           {busy ? "Please wait…" : registering ? "Create account" : "Sign in"}

@@ -30,6 +30,13 @@ export async function POST(request: Request) {
     if (!user || !(await bcrypt.compare(body.password, user.passwordHash))) {
       throw new ApiError(401, "Email or password is incorrect.");
     }
+    if (user.emailVerified !== true) {
+      throw new ApiError(
+        403,
+        "Please verify your email before signing in.",
+        "EMAIL_NOT_VERIFIED",
+      );
+    }
 
     const safeUser = {
       id: user._id.toString(),

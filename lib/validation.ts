@@ -13,6 +13,15 @@ export const loginSchema = z.object({
   recaptchaToken: z.string().min(1).max(8192),
 });
 
+export const resendVerificationSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  recaptchaToken: z.string().min(1).max(8192),
+});
+
+export const verifyEmailSchema = z.object({
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+});
+
 export const enrollmentSchema = z.object({
   courseId: z.string().regex(/^[a-f\d]{24}$/i),
 });

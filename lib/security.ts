@@ -89,8 +89,10 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
   }
 
   await connectToDatabase();
-  const user = await User.findById(subject).select("name email role").lean();
-  if (!user) return null;
+  const user = await User.findById(subject)
+    .select("name email role emailVerified")
+    .lean();
+  if (!user || user.emailVerified !== true) return null;
 
   return {
     id: user._id.toString(),
@@ -122,6 +124,7 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    public readonly code?: string,
   ) {
     super(message);
     this.name = "ApiError";

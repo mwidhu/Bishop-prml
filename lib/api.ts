@@ -13,6 +13,11 @@ import {
   DatabaseSeedError,
   DatabaseUnavailableError,
 } from "@/lib/mongodb";
+import {
+  EmailConfigurationError,
+  EmailDeliveryError,
+} from "@/lib/email";
+import { EmailVerificationSetupError } from "@/lib/email-verification";
 
 export { ApiError, assertSameOrigin };
 
@@ -48,9 +53,45 @@ export function errorResponse(error: unknown) {
       503,
     );
   }
+  if (error instanceof EmailConfigurationError) {
+    return json(
+      { error: { code: "EMAIL_CONFIGURATION", message: error.message } },
+      503,
+    );
+  }
+  if (error instanceof EmailDeliveryError) {
+    return json(
+      {
+        error: {
+          code: "EMAIL_DELIVERY_FAILED",
+          message:
+            "Your account was created, but the verification email could not be sent. Please request another email.",
+        },
+      },
+      503,
+    );
+  }
+  if (error instanceof EmailVerificationSetupError) {
+    return json(
+      {
+        error: {
+          code: "EMAIL_VERIFICATION_SETUP_FAILED",
+          message: error.message,
+        },
+      },
+      503,
+    );
+  }
   if (error instanceof ApiError || error instanceof RecaptchaError) {
     return json(
-      { error: { message: error.message } },
+      {
+        error: {
+          ...(error instanceof ApiError && error.code
+            ? { code: error.code }
+            : {}),
+          message: error.message,
+        },
+      },
       error.status,
     );
   }

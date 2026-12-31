@@ -13,6 +13,9 @@ Required server environment variables:
 - `SESSION_SECRET`: random secret of at least 32 bytes. Generate with `openssl rand -base64 32`.
 - `RECAPTCHA_SECRET_KEY`: classic reCAPTCHA v3 secret; server only.
 - `RECAPTCHA_ALLOWED_HOSTNAMES`: comma-separated allowed hostnames, such as `example.org,www.example.org`.
+- `RESEND_API_KEY`: server-only Resend API key.
+- `EMAIL_FROM`: sender address verified with Resend, for example `Bishop PRML Academy <academy@example.org>`.
+- `APP_URL`: absolute origin used to construct verification links (for example `https://bishop-prml.vercel.app`).
 
 Required browser-visible setting:
 
@@ -61,11 +64,11 @@ overwrite existing course content or user records.
 ## Implemented API
 
 - Public catalog: `GET /api/courses`, `GET /api/courses/[slug]`, `GET /api/lessons/[slug]`, `GET /api/learning-paths`, `GET /api/projects`.
-- Authentication: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
+- Authentication: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `POST /api/auth/verify-email`, `POST /api/auth/resend-verification`.
 - Student data: `GET|POST /api/enrollments`, `GET|POST /api/progress`.
 - Assessments: `GET /api/assessments/[id]`, `POST /api/assessments/[id]/submit`.
 
-Collections are initialized by Mongoose schemas and indexes when models are first used: `users`, `courses`, `lessons`, `learning_paths`, `enrollments`, `progress`, `assessments`, `submissions`, `projects`, `certificates`, and the internal TTL-backed `rate_limits` collection.
+Collections are initialized by Mongoose schemas and indexes when models are first used: `users`, `email_verification_tokens` (one hashed token per user, TTL expiry), `courses`, `lessons`, `learning_paths`, `enrollments`, `progress`, `assessments`, `submissions`, `projects`, `certificates`, and the internal TTL-backed `rate_limits` collection.
 
 ## Deployment
 
@@ -73,4 +76,27 @@ The repository includes Vercel configuration. Import `mwidhu/Bishop-prml`, set t
 
 ## Current limitations
 
-The repository had no contact form, password-reset flow or email delivery provider. Those features are not represented as working endpoints; any future form that handles those actions must generate a fresh reCAPTCHA v3 token and verify it server-side before processing.
+## Email verification
+
+Registration creates an unverified student, stores only a SHA-256 hash of a
+cryptographically random 30-minute verification token, and sends the link with
+Resend. Set `RESEND_API_KEY`, a sender verified by Resend in `EMAIL_FROM`, and
+the deployment's absolute URL in `APP_URL` for each Vercel environment.
+`APP_URL` must be HTTPS outside local development. The browser only consumes
+the token after the user presses the verification button; a GET request does
+not verify it.
+
+Verification tokens are single-use, with one active token per user and a TTL
+index. The verify endpoint uses a MongoDB transaction. Existing Atlas
+deployments create indexes through Mongoose model initialization; the database
+user must have permission to create indexes. Existing users without
+`emailVerified: true` must verify their address using the resend flow before
+they can sign in or access protected student routes.
+
+Resend the verification email at `POST /api/auth/resend-verification`; it
+requires a fresh reCAPTCHA v3 token with the `resend_verification` action. The
+response is intentionally generic so it does not reveal whether an address is
+registered. Verification itself is `POST /api/auth/verify-email`.
+
+The repository had no contact form or password-reset flow. Those features are
+not represented as working endpoints.
