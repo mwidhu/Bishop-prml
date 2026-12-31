@@ -1,41 +1,64 @@
 # Bishop PRML Academy
 
-Bishop PRML Academy is a Next.js application for interactive pattern recognition and machine learning education.
+Next.js learning platform for AI literacy, pattern recognition and machine learning.
 
-## Development
+## Requirements and configuration
+
+Node.js 20 or newer is required. Copy `.env.example` to `.env.local` for development and fill in the values locally; never commit populated environment files.
+
+Required server environment variables:
+
+- `MONGODB_URI`: MongoDB Atlas connection string.
+- `MONGODB_DB`: database name.
+- `SESSION_SECRET`: random secret of at least 32 bytes. Generate with `openssl rand -base64 32`.
+- `RECAPTCHA_SECRET_KEY`: classic reCAPTCHA v3 secret; server only.
+- `RECAPTCHA_ALLOWED_HOSTNAMES`: comma-separated allowed hostnames, such as `example.org,www.example.org`.
+
+Required browser-visible setting:
+
+- `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`: classic reCAPTCHA v3 site key. This key is public by design.
+
+Optional:
+
+- `RECAPTCHA_MIN_SCORE`: v3 score cutoff from `0` to `1`; defaults to `0.5`.
+- `NEXT_PUBLIC_PRML_LAB_URL`: base URL for the separately deployed PRML Laboratory.
+
+Set these variables in Vercel Project Settings → Environment Variables for each deployment environment. Configure Atlas Network Access and database-user permissions for the deployment. Do not copy secret values into source control.
+
+## Development and verification
 
 ```bash
 npm install
 npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Environment
-
-Copy `.env.example` to `.env.local` for local development:
-
-```bash
-cp .env.example .env.local
-```
-
-`NEXT_PUBLIC_PRML_LAB_URL` is optional and identifies the independently deployed Bishop PRML Laboratory.
-
-## Production build
-
-```bash
 npm run lint
+npm run test
+npx tsc --noEmit
 npm run build
-npm run start
 ```
 
-The application requires Node.js 20 or newer.
+## Seed educational content
 
-## Deploy
+After configuring a database connection, run:
 
-The repository includes `vercel.json` and is ready for Vercel deployment:
+```bash
+npm run seed
+```
 
-1. Import `mwidhu/Bishop-prml` into Vercel.
-2. Leave the framework preset as Next.js.
-3. Optionally set `NEXT_PUBLIC_PRML_LAB_URL`.
-4. Deploy the `main` branch.
+The seed script upserts courses, learning paths, original introductory lessons and projects using stable slugs. It uses `$setOnInsert`, so repeated runs do not overwrite existing course content or user records. Seeding is explicit and does not run on application startup.
+
+## Implemented API
+
+- Public catalog: `GET /api/courses`, `GET /api/courses/[slug]`, `GET /api/lessons/[slug]`, `GET /api/learning-paths`, `GET /api/projects`.
+- Authentication: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
+- Student data: `GET|POST /api/enrollments`, `GET|POST /api/progress`.
+- Assessments: `GET /api/assessments/[id]`, `POST /api/assessments/[id]/submit`.
+
+Collections are initialized by Mongoose schemas and indexes when models are first used: `users`, `courses`, `lessons`, `learning_paths`, `enrollments`, `progress`, `assessments`, `submissions`, `projects`, `certificates`, and the internal TTL-backed `rate_limits` collection.
+
+## Deployment
+
+The repository includes Vercel configuration. Import `mwidhu/Bishop-prml`, set the environment variables above, and deploy. Run `npm run seed` once against the target database from a trusted environment after deploying or before enabling course discovery.
+
+## Current limitations
+
+The repository had no contact form, password-reset flow or email delivery provider. Those features are not represented as working endpoints; any future form that handles those actions must generate a fresh reCAPTCHA v3 token and verify it server-side before processing.

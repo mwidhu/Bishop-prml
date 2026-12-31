@@ -1,0 +1,63 @@
+import "server-only";
+
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { ApiError, assertSameOrigin } from "@/lib/security";
+import { RecaptchaError } from "@/lib/recaptcha";
+
+export { ApiError, assertSameOrigin };
+
+export function json(data: unknown, status = 200) {
+  return NextResponse.json(data, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+
+export function errorResponse(error: unknown) {
+  if (error instanceof ApiError || error instanceof RecaptchaError) {
+    return json(
+      { error: { message: error.message } },
+      error.status,
+    );
+  }
+  if (error instanceof z.ZodError) {
+    return json(
+      {
+        error: {
+          message: "Invalid request.",
+          details: error.issues.map((issue) => ({
+            path: issue.path.join("."),
+            message: issue.message,
+          })),
+        },
+      },
+      400,
+    );
+  }
+
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === 11000
+  ) {
+    return json({ error: { message: "This record already exists." } }, 409);
+  }
+
+  console.error(
+    "Unhandled API error",
+    error instanceof Error ? error.name : "UnknownError",
+  );
+  return json({ error: { message: "An unexpected error occurred." } }, 500);
+}
+
+export async function readJson(request: Request) {
+  try {
+    return await request.json();
+  } catch {
+    throw new ApiError(400, "Request body must be valid JSON.");
+  }
+}
+
+export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "Invalid ID.");

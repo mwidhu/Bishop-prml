@@ -33,10 +33,10 @@ export function Header() {
         </nav>
 
         <div className="nav-actions">
-          <Link className="sign-in" href="/dashboard">
+          <Link className="sign-in" href="/login">
             Sign in
           </Link>
-          <Link className="nav-cta" href="/courses">
+          <Link className="nav-cta" href="/register">
             Start understanding AI
             <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
@@ -52,7 +52,7 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
-            <Link href="/dashboard">Sign in</Link>
+            <Link href="/login">Sign in</Link>
           </nav>
         </details>
       </div>
