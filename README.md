@@ -9,7 +9,7 @@ Node.js 20 or newer is required. Copy `.env.example` to `.env.local` for develop
 Required server environment variables:
 
 - `MONGODB_URI`: MongoDB Atlas connection string.
-- `MONGODB_DB`: database name.
+- `MONGODB_DB`: database name (may be included in the URI path instead).
 - `SESSION_SECRET`: random secret of at least 32 bytes. Generate with `openssl rand -base64 32`.
 - `RECAPTCHA_SECRET_KEY`: classic reCAPTCHA v3 secret; server only.
 - `RECAPTCHA_ALLOWED_HOSTNAMES`: comma-separated allowed hostnames, such as `example.org,www.example.org`.
@@ -20,8 +20,13 @@ Required browser-visible setting:
 
 Optional:
 
+- `MONGODB_USERNAME` and `MONGODB_PASSWORD`: database-user credentials when they are not embedded in `MONGODB_URI`; set both or neither.
 - `RECAPTCHA_MIN_SCORE`: v3 score cutoff from `0` to `1`; defaults to `0.5`.
 - `NEXT_PUBLIC_PRML_LAB_URL`: base URL for the separately deployed PRML Laboratory.
+
+Database configuration errors and connection failures return safe `503` API
+responses with a diagnostic code. Server logs record only the MongoDB error
+class, never connection strings or credentials.
 
 Set these variables in Vercel Project Settings → Environment Variables for each deployment environment. Configure Atlas Network Access and database-user permissions for the deployment. Do not copy secret values into source control.
 

@@ -1,5 +1,11 @@
 import bcrypt from "bcryptjs";
-import { ApiError, assertSameOrigin, createSession, enforceRequestRateLimit } from "@/lib/security";
+import {
+  ApiError,
+  assertSameOrigin,
+  assertSessionConfiguration,
+  createSession,
+  enforceRequestRateLimit,
+} from "@/lib/security";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/lib/models";
 import { errorResponse, json, readJson } from "@/lib/api";
@@ -14,6 +20,7 @@ export async function POST(request: Request) {
     if (Buffer.byteLength(body.password, "utf8") > 72) {
       throw new ApiError(400, "Password must not exceed 72 bytes.");
     }
+    assertSessionConfiguration();
     await verifyRecaptcha(body.recaptchaToken, "login");
     await connectToDatabase();
 

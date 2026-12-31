@@ -1,4 +1,10 @@
-import { ApiError, assertSameOrigin, createSession, enforceRequestRateLimit } from "@/lib/security";
+import {
+  ApiError,
+  assertSameOrigin,
+  assertSessionConfiguration,
+  createSession,
+  enforceRequestRateLimit,
+} from "@/lib/security";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/lib/models";
 import { errorResponse, json, readJson } from "@/lib/api";
@@ -15,6 +21,7 @@ export async function POST(request: Request) {
       throw new ApiError(400, "Password must not exceed 72 bytes.");
     }
 
+    assertSessionConfiguration();
     await verifyRecaptcha(body.recaptchaToken, "register");
     await connectToDatabase();
 

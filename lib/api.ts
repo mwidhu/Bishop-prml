@@ -2,8 +2,16 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ApiError, assertSameOrigin } from "@/lib/security";
+import {
+  ApiError,
+  assertSameOrigin,
+  AuthConfigurationError,
+} from "@/lib/security";
 import { RecaptchaError } from "@/lib/recaptcha";
+import {
+  DatabaseConfigurationError,
+  DatabaseUnavailableError,
+} from "@/lib/mongodb";
 
 export { ApiError, assertSameOrigin };
 
@@ -15,6 +23,24 @@ export function json(data: unknown, status = 200) {
 }
 
 export function errorResponse(error: unknown) {
+  if (error instanceof DatabaseConfigurationError) {
+    return json(
+      { error: { code: "DATABASE_CONFIGURATION", message: error.message } },
+      503,
+    );
+  }
+  if (error instanceof DatabaseUnavailableError) {
+    return json(
+      { error: { code: "DATABASE_UNAVAILABLE", message: error.message } },
+      503,
+    );
+  }
+  if (error instanceof AuthConfigurationError) {
+    return json(
+      { error: { code: "AUTH_CONFIGURATION", message: error.message } },
+      503,
+    );
+  }
   if (error instanceof ApiError || error instanceof RecaptchaError) {
     return json(
       { error: { message: error.message } },

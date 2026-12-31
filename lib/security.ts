@@ -9,12 +9,23 @@ import { RateLimit, User } from "@/lib/models";
 const SESSION_COOKIE = "bishop_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
 
+export class AuthConfigurationError extends Error {
+  constructor() {
+    super("Authentication service is not configured.");
+    this.name = "AuthConfigurationError";
+  }
+}
+
 function sessionSecret() {
   const secret = process.env.SESSION_SECRET;
   if (!secret || Buffer.byteLength(secret) < 32) {
-    throw new Error("Session configuration is missing or invalid.");
+    throw new AuthConfigurationError();
   }
   return new TextEncoder().encode(secret);
+}
+
+export function assertSessionConfiguration() {
+  sessionSecret();
 }
 
 export type SafeUser = {
