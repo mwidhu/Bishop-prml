@@ -2,12 +2,27 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { isSameOriginRequest } from "../lib/security-origin";
 
-test("accepts the public origin forwarded by a reverse proxy", () => {
+test("accepts the public Host when the request URL is internal", () => {
   const request = new Request("https://internal.vercel.invalid/api/auth/login", {
     method: "POST",
     headers: {
       origin: "https://bishop-prml.vercel.app",
+      host: "bishop-prml.vercel.app",
       "x-forwarded-host": "bishop-prml.vercel.app",
+      "x-forwarded-proto": "https",
+    },
+  });
+
+  assert.equal(isSameOriginRequest(request), true);
+});
+
+test("prefers the incoming Host over a forwarded deployment alias", () => {
+  const request = new Request("https://internal.vercel.invalid/api/auth/login", {
+    method: "POST",
+    headers: {
+      origin: "https://bishop-prml.vercel.app",
+      host: "bishop-prml.vercel.app",
+      "x-forwarded-host": "bishop-prml-git-main-mwidhu.vercel.app",
       "x-forwarded-proto": "https",
     },
   });
@@ -61,6 +76,7 @@ test("rejects cross-origin, missing-origin, and ambiguous forwarded headers", ()
     isSameOriginRequest(
       requestWith({
         origin: "https://bishop-prml.vercel.app",
+        host: "internal.vercel.invalid",
         "x-forwarded-host": "bishop-prml.vercel.app, attacker.example",
       }),
     ),

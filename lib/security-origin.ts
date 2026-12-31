@@ -4,8 +4,8 @@ export function isSameOriginRequest(
   const originHeader = request.headers.get("origin");
   const source = originHeader ?? request.headers.get("referer");
   const host =
-    request.headers.get("x-forwarded-host")?.trim() ||
-    request.headers.get("host")?.trim();
+    request.headers.get("host")?.trim() ||
+    request.headers.get("x-forwarded-host")?.trim();
   const forwardedProtocol = request.headers.get("x-forwarded-proto")?.trim();
 
   if (
