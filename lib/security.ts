@@ -5,6 +5,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { createHash } from "node:crypto";
 import { connectToDatabase } from "@/lib/mongodb";
 import { RateLimit, User } from "@/lib/models";
+import { isSameOriginRequest } from "@/lib/security-origin";
 
 const SESSION_COOKIE = "bishop_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
@@ -132,17 +133,7 @@ export class ApiError extends Error {
 }
 
 export function assertSameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin) {
-    throw new ApiError(403, "A same-origin request is required.");
-  }
-
-  try {
-    if (new URL(origin).origin !== new URL(request.url).origin) {
-      throw new ApiError(403, "A same-origin request is required.");
-    }
-  } catch (error) {
-    if (error instanceof ApiError) throw error;
+  if (!isSameOriginRequest(request)) {
     throw new ApiError(403, "A same-origin request is required.");
   }
 }
