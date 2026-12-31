@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { executeRecaptcha } from "@/lib/recaptcha-client";
+import { announceAuthChange } from "@/components/layout/header";
 
 type Props = { mode: "login" | "register" };
 type ApiResult = { error?: { message?: string } };
@@ -38,6 +39,7 @@ export function AuthForm({ mode }: Props) {
         setMessage(result.error?.message ?? "Could not complete the request.");
         return;
       }
+      announceAuthChange();
       router.push("/dashboard");
       router.refresh();
     } catch (error) {

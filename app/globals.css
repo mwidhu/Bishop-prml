@@ -162,6 +162,55 @@ a {
   color: #ffffff;
 }
 
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #edf2ff;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.account-avatar {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(133, 173, 255, 0.55);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #293d68, #17243d);
+  color: #dce8ff;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.account-name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-out,
+.mobile-sign-out {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #adb6c8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sign-out:hover,
+.mobile-sign-out:hover {
+  color: #ffffff;
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -1736,6 +1785,55 @@ a {
   }
 
   .mobile-menu summary {
+    gap: 8px;
+    color: #edf2ff;
+  }
+
+  .mobile-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .mobile-account > span:last-child {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mobile-account strong {
+    overflow: hidden;
+    color: #edf2ff;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-account small {
+    overflow: hidden;
+    color: #9da7ba;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-menu nav .mobile-sign-out {
+    padding: 12px;
+    text-align: left;
+  }
+
+  .mobile-auth-error {
+    margin: 4px;
+    padding: 8px;
+    color: #ffc2c4;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .mobile-menu summary {
     width: 42px;
     height: 42px;
     display: flex;
@@ -1765,6 +1863,11 @@ a {
     padding: 12px;
     color: #b8c1d1;
     font-size: 13px;
+  }
+
+  .mobile-menu summary .account-avatar {
+    width: 30px;
+    height: 30px;
   }
 
   .hero-shell {
