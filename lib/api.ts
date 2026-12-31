@@ -10,6 +10,7 @@ import {
 import { RecaptchaError } from "@/lib/recaptcha";
 import {
   DatabaseConfigurationError,
+  DatabaseSeedError,
   DatabaseUnavailableError,
 } from "@/lib/mongodb";
 
@@ -32,6 +33,12 @@ export function errorResponse(error: unknown) {
   if (error instanceof DatabaseUnavailableError) {
     return json(
       { error: { code: "DATABASE_UNAVAILABLE", message: error.message } },
+      503,
+    );
+  }
+  if (error instanceof DatabaseSeedError) {
+    return json(
+      { error: { code: "DATABASE_SEED_FAILED", message: error.message } },
       503,
     );
   }

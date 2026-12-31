@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 type CachedConnection = {
   connection: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
+  seedPromise: Promise<void> | null;
 };
 
 export class DatabaseConfigurationError extends Error {
@@ -21,6 +22,13 @@ export class DatabaseUnavailableError extends Error {
   }
 }
 
+export class DatabaseSeedError extends Error {
+  constructor() {
+    super("Database starter content could not be initialized.");
+    this.name = "DatabaseSeedError";
+  }
+}
+
 const globalForMongoose = globalThis as typeof globalThis & {
   mongooseConnection?: CachedConnection;
 };
@@ -28,11 +36,10 @@ const globalForMongoose = globalThis as typeof globalThis & {
 const cached = (globalForMongoose.mongooseConnection ??= {
   connection: null,
   promise: null,
+  seedPromise: null,
 });
 
 export async function connectToDatabase() {
-  if (cached.connection) return cached.connection;
-
   const uri = process.env.MONGODB_URI;
   const configuredDbName = process.env.MONGODB_DB?.trim();
 
@@ -55,7 +62,7 @@ export async function connectToDatabase() {
     throw new DatabaseConfigurationError();
   }
 
-  if (!cached.promise) {
+  if (!cached.connection && !cached.promise) {
     mongoose.set("autoIndex", true);
     cached.promise = Promise.resolve()
       .then(() =>
@@ -77,6 +84,26 @@ export async function connectToDatabase() {
       });
   }
 
-  cached.connection = await cached.promise;
+  if (!cached.connection && cached.promise) {
+    cached.connection = await cached.promise;
+  }
+
+  if (!cached.seedPromise) {
+    cached.seedPromise = Promise.resolve()
+      .then(async () => {
+        const { seedContent } = await import("@/lib/seed-content");
+        await seedContent();
+      })
+      .catch((error: unknown) => {
+        cached.seedPromise = null;
+        console.error(
+          "Automatic database seeding failed",
+          error instanceof Error ? error.name : "UnknownError",
+        );
+        throw new DatabaseSeedError();
+      });
+  }
+
+  await cached.seedPromise;
   return cached.connection;
 }

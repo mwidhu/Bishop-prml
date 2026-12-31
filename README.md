@@ -43,13 +43,20 @@ npm run build
 
 ## Seed educational content
 
-After configuring a database connection, run:
+After a successful database connection, the app automatically upserts its
+bundled courses, learning paths, introductory lessons and projects the first
+time a database-backed request runs in a server instance. Existing records
+aren't overwritten. This happens at runtime, not during the build.
+
+To trigger the same idempotent initialization manually after configuring the
+database, run:
 
 ```bash
 npm run seed
 ```
 
-The seed script upserts courses, learning paths, original introductory lessons and projects using stable slugs. It uses `$setOnInsert`, so repeated runs do not overwrite existing course content or user records. Seeding is explicit and does not run on application startup.
+The seed script uses stable slugs and `$setOnInsert`, so repeated runs do not
+overwrite existing course content or user records.
 
 ## Implemented API
 
@@ -62,7 +69,7 @@ Collections are initialized by Mongoose schemas and indexes when models are firs
 
 ## Deployment
 
-The repository includes Vercel configuration. Import `mwidhu/Bishop-prml`, set the environment variables above, and deploy. Run `npm run seed` once against the target database from a trusted environment after deploying or before enabling course discovery.
+The repository includes Vercel configuration. Import `mwidhu/Bishop-prml`, set the environment variables above, and deploy. Starter content is initialized after the first successful database connection in each server instance; you can also run `npm run seed` manually to trigger the same idempotent initialization.
 
 ## Current limitations
 
