@@ -282,7 +282,7 @@ a {
 .hero h1 {
   margin: 0;
   max-width: 560px;
-  font-size: clamp(52px, 5.2vw, 76px);
+  font-size: clamp(48px, 4.7vw, 68px);
   line-height: 0.98;
   letter-spacing: -0.055em;
 }
@@ -459,36 +459,46 @@ a {
 }
 
 .trust-shell {
-  height: 96px;
+  min-height: 214px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 1.1fr 0.9fr;
   align-items: center;
+  gap: 72px;
+  padding: 38px 0;
 }
 
-.trust-shell div {
+.trust-intro .section-kicker {
+  margin-bottom: 12px;
+  color: #6884b7;
+}
+
+.trust-intro h2 {
+  max-width: 580px;
+  margin: 0;
+  color: #18233a;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.trust-statement {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  border-right: 1px solid #e5e9ef;
-  padding: 0 26px;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 26px;
+  border-left: 1px solid #dfe4ec;
 }
 
-.trust-shell div:first-child {
-  padding-left: 0;
-}
-
-.trust-shell div:last-child {
-  border-right: 0;
-}
-
-.trust-shell strong {
+.trust-statement strong {
   color: #3f5278;
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1.45;
 }
 
-.trust-shell span {
+.trust-statement span {
   color: #7c8697;
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .section {
@@ -537,7 +547,7 @@ a {
 
 .path-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
 }
 
@@ -617,6 +627,14 @@ a {
 
 .method-heading {
   display: block;
+}
+
+.method-intro {
+  max-width: 610px;
+  margin: 18px 0 0;
+  color: #97a4bb;
+  font-size: 15px;
+  line-height: 1.75;
 }
 
 .method-heading h2 {
@@ -816,6 +834,15 @@ a {
 
 .cta-shell h2 {
   font-size: 38px;
+  max-width: 740px;
+}
+
+.vision-copy {
+  max-width: 690px;
+  margin: 16px 0 0;
+  color: #747f92;
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .site-footer {
@@ -936,22 +963,12 @@ a {
     max-width: 650px;
   }
 
+  .path-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .science-panel {
     width: 100%;
-  }
-
-  .trust-shell {
-    grid-template-columns: repeat(2, 1fr);
-    height: auto;
-    padding: 18px 0;
-  }
-
-  .trust-shell div {
-    height: 44px;
-  }
-
-  .trust-shell div:nth-child(2) {
-    border-right: 0;
   }
 
   .lab-shell {
@@ -988,7 +1005,7 @@ a {
   }
 
   .hero h1 {
-    font-size: 48px;
+    font-size: 42px;
   }
 
   .hero-lede {
@@ -1029,12 +1046,13 @@ a {
 
   .trust-shell {
     grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 34px 0;
   }
 
-  .trust-shell div,
-  .trust-shell div:first-child {
+  .trust-statement {
     padding: 0;
-    border-right: 0;
+    border-left: 0;
   }
 
   .section {

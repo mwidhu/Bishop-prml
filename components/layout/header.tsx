@@ -37,7 +37,7 @@ export function Header() {
             Sign in
           </Link>
           <Link className="nav-cta" href="/courses">
-            Start learning
+            Start understanding AI
             <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </div>

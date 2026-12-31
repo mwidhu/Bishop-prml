@@ -17,7 +17,7 @@ export function Footer() {
               <small>PRML Academy</small>
             </span>
           </Link>
-          <p>Mathematical foundations for intelligent systems.</p>
+          <p>Understand the technology shaping our future.</p>
         </div>
         <div className="footer-links">
           <div>

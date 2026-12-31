@@ -15,48 +15,56 @@ import {
 const learningPaths = [
   {
     number: "01",
-    title: "Mathematical Foundations",
+    title: "Understand AI",
     description:
-      "Linear algebra and calculus for understanding how learning algorithms represent and transform data.",
-    meta: "12 lessons",
-    icon: Sigma,
+      "Discover artificial intelligence, its history, capabilities, limitations and applications.",
+    meta: "Start with the essentials",
+    icon: CircleDot,
   },
   {
     number: "02",
-    title: "Probability & Statistics",
+    title: "Understand How Machines Learn",
     description:
-      "Build rigorous intuition for uncertainty, distributions, estimation and Bayesian reasoning.",
-    meta: "18 lessons",
+      "Explore data, algorithms, probability, statistics and the principles of machine learning.",
+    meta: "Explore how learning works",
     icon: ChartNoAxesCombined,
   },
   {
     number: "03",
-    title: "Linear Models",
+    title: "Understand the Mathematics",
     description:
-      "Derive regression and classification methods from first principles and examine their geometry.",
-    meta: "15 lessons",
-    icon: CircleDot,
+      "Discover the mathematical foundations behind intelligent systems.",
+    meta: "Build your foundations",
+    icon: Sigma,
+  },
+  {
+    number: "04",
+    title: "Build Intelligent Systems",
+    description:
+      "Move from theory into practical experiments, programming and machine-learning applications.",
+    meta: "Put ideas into practice",
+    icon: Waypoints,
   },
 ];
 
 const methodology = [
   {
     number: "01",
-    title: "Reason mathematically",
+    title: "Explore the ideas",
     description:
-      "Understand assumptions and derivations before committing them to code.",
+      "Interactive mathematical demonstrations make abstract concepts easier to see and question.",
   },
   {
     number: "02",
-    title: "Visualize the model",
+    title: "Experiment with algorithms",
     description:
-      "Manipulate parameters and observe probability, geometry and uncertainty.",
+      "Explore how machine-learning algorithms behave as data and assumptions change.",
   },
   {
     number: "03",
-    title: "Experiment computationally",
+    title: "Build understanding",
     description:
-      "Carry concepts into controlled implementations in the external laboratory.",
+      "Take your learning into practical experiments with the PRML Laboratory.",
   },
 ];
 
@@ -71,34 +79,37 @@ export default function Home() {
         <div className="hero-shell">
           <div className="hero-copy">
             <p className="eyebrow">
-              <span /> Pattern Recognition &amp; Machine Learning
+              <span /> Bishop PRML Academy
             </p>
             <h1>
-              Understand the
+              Don&apos;t just live
               <br />
-              <span>Mathematics.</span>
+              in the AI generation.
+              <br />
+              <span>Understand it.</span>
             </h1>
             <p className="hero-lede">
-              Explore the algorithms. Build intelligent systems through
-              mathematical reasoning, visual exploration and practical
-              experimentation.
+              Artificial intelligence is transforming how we learn, work,
+              communicate and solve problems. Understanding it should be
+              accessible to everyone—not only scientists and software
+              engineers.
             </p>
             <div className="hero-actions">
               <Link className="primary-button" href="/courses">
-                Explore learning paths
+                Start Understanding AI
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
               <Link className="secondary-button" href="/laboratories">
-                Enter the laboratory
+                Explore Learning Paths
                 <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          <div className="science-panel" aria-label="Gaussian mixture visualization">
+          <div className="science-panel" aria-label="Illustration of a Gaussian mixture model">
             <div className="panel-toolbar">
               <span className="panel-status">
-                <span /> Interactive model
+                <span /> Model visualization
               </span>
               <span>GAUSSIAN MIXTURE / 2D</span>
             </div>
@@ -207,28 +218,39 @@ export default function Home() {
             </div>
             <div className="panel-footer">
               <div>
-                <span>Components</span>
+                <span>Data groups</span>
                 <strong>02</strong>
               </div>
               <div>
-                <span>Log likelihood</span>
-                <strong>-1.284</strong>
+                <span>Model</span>
+                <strong>Mixture</strong>
               </div>
               <div>
-                <span>Convergence</span>
-                <strong className="converged">98.4%</strong>
+                <span>Boundary</span>
+                <strong className="converged">Learned</strong>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="trust-strip" aria-label="Platform statistics">
+      <section className="trust-strip" aria-labelledby="why-ai-matters">
         <div className="trust-shell">
-          <div><strong>12</strong><span>Learning paths</span></div>
-          <div><strong>Original</strong><span>Technical explanations</span></div>
-          <div><strong>Interactive</strong><span>Mathematical models</span></div>
-          <div><strong>Connected</strong><span>PRML laboratory</span></div>
+          <div className="trust-intro">
+            <p className="section-kicker">Why understanding AI matters</p>
+            <h2 id="why-ai-matters">
+              AI literacy is becoming essential to participating in the modern
+              world.
+            </h2>
+          </div>
+          <div className="trust-statement">
+            <strong>Everyone deserves the opportunity to understand it.</strong>
+            <span>
+              Just as literacy opened doors to knowledge and opportunity, AI
+              literacy helps people engage with the technology shaping their
+              future.
+            </span>
+          </div>
         </div>
       </section>
 
@@ -236,8 +258,8 @@ export default function Home() {
         <div className="section-shell">
           <div className="section-heading">
             <div>
-              <p className="section-kicker">Curriculum</p>
-              <h2>Follow a structured learning path</h2>
+              <p className="section-kicker">Your journey into artificial intelligence</p>
+              <h2>From understanding to building</h2>
             </div>
             <Link className="text-link" href="/courses">
               View all paths <ArrowRight size={16} aria-hidden="true" />
@@ -270,8 +292,13 @@ export default function Home() {
       <section className="section methodology-section">
         <div className="section-shell">
           <div className="method-heading">
-            <p className="section-kicker">Learning methodology</p>
-            <h2>From understanding to implementation</h2>
+            <p className="section-kicker">From knowledge to creation</p>
+            <h2>Understanding is only the beginning.</h2>
+            <p className="method-intro">
+              Explore interactive mathematical demonstrations, experiment
+              with machine-learning algorithms and grow your understanding
+              through practical exploration.
+            </p>
           </div>
           <div className="method-grid">
             {methodology.map((item) => (
@@ -288,14 +315,15 @@ export default function Home() {
       <section className="section explore-section">
         <div className="section-shell explore-shell">
           <div className="explore-copy">
-            <p className="section-kicker">Interactive mathematics</p>
-            <h2>Move beyond static equations</h2>
+            <p className="section-kicker">See the ideas behind AI</p>
+            <h2>Make abstract ideas visible.</h2>
             <p>
-              Change parameters, observe distributions and develop precise
-              intuition for the assumptions behind machine-learning models.
+              Discover how machines learn, explore the mathematics behind
+              intelligent systems and build intuition by seeing models in
+              action.
             </p>
             <Link className="outline-button" href="/explore">
-              Open exploration environment
+              Explore interactive mathematics
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
@@ -360,10 +388,10 @@ export default function Home() {
           </div>
           <div className="lab-copy">
             <p className="section-kicker">PRML Laboratory</p>
-            <h2>Extend theory into working experiments</h2>
+            <h2>Take your understanding into practice.</h2>
             <p>
-              Move into independently deployed implementations for training,
-              evaluating and exploring machine-learning systems.
+              Experiment with machine-learning algorithms and build your
+              understanding through practical programming and applications.
             </p>
           </div>
           <div className="lab-tools" aria-label="Laboratory areas">
@@ -382,11 +410,19 @@ export default function Home() {
       <section className="cta-section">
         <div className="cta-shell">
           <div>
-            <p className="section-kicker">Begin with foundations</p>
-            <h2>Build understanding that compounds.</h2>
+            <p className="section-kicker">Our vision</p>
+            <h2>
+              Understand the technology. Question its decisions. Shape its
+              future.
+            </h2>
+            <p className="vision-copy">
+              A world where people are not merely consumers of artificial
+              intelligence, but informed participants in its development and
+              application.
+            </p>
           </div>
           <Link className="primary-button" href="/courses">
-            Start learning
+            Start Understanding AI
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>

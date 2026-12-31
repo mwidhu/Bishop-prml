@@ -15,9 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bishop PRML Academy",
+  title: "Bishop PRML Academy — Understand AI",
   description:
-    "Learn pattern recognition and machine learning through mathematical reasoning, visual exploration, and practical experimentation.",
+    "Understand artificial intelligence, discover how machines learn, explore the mathematics behind intelligent systems and build practical skills.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
