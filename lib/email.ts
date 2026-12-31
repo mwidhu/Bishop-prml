@@ -64,7 +64,10 @@ export async function sendVerificationEmail(
   }
 
   if (result.error) {
-    console.error("Resend verification email failed", result.error.name ?? "ResendError");
+    console.error("Resend verification email failed", {
+      code: result.error.name ?? "ResendError",
+      statusCode: result.error.statusCode,
+    });
     throw new EmailDeliveryError();
   }
 }
