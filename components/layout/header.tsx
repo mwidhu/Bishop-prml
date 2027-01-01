@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Menu } from "lucide-react";
+import { signOut as authSignOut } from "next-auth/react";
 
 const navigation = [
   { label: "Learning Paths", href: "/courses" },
@@ -15,6 +16,7 @@ const navigation = [
 type CurrentUser = {
   name: string;
   email: string;
+  googleLinked: boolean;
 };
 
 type CurrentUserResponse = {
@@ -74,6 +76,7 @@ export function Header() {
   async function signOut() {
     setAuthError("");
     try {
+      await authSignOut({ redirect: false });
       const response = await fetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) {
         throw new Error("Could not sign out. Please try again.");

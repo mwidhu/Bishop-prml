@@ -6,8 +6,6 @@ import {
   paginationSchema,
   progressSchema,
   registerSchema,
-  resendVerificationSchema,
-  verifyEmailSchema,
 } from "../lib/validation";
 
 test("registration trims names and normalizes email", () => {
@@ -38,26 +36,6 @@ test("registration rejects short passwords and missing reCAPTCHA tokens", () => 
       email: "ada@example.org",
       password: "A-long-example-passphrase",
       recaptchaToken: "",
-    }).success,
-    false,
-  );
-});
-
-test("verification and resend requests validate tokens, email, and CAPTCHA", () => {
-  const token = "a".repeat(43);
-  assert.equal(verifyEmailSchema.safeParse({ token }).success, true);
-  assert.equal(verifyEmailSchema.safeParse({ token: "short" }).success, false);
-  assert.deepEqual(
-    resendVerificationSchema.parse({
-      email: " ADA@EXAMPLE.ORG ",
-      recaptchaToken: "test-token",
-    }),
-    { email: "ada@example.org", recaptchaToken: "test-token" },
-  );
-  assert.equal(
-    resendVerificationSchema.safeParse({
-      email: "not-an-email",
-      recaptchaToken: "test-token",
     }).success,
     false,
   );

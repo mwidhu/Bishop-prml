@@ -2,27 +2,68 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import { signOut } from "next-auth/react";
 import { executeRecaptcha } from "@/lib/recaptcha-client";
 import { announceAuthChange } from "@/components/layout/header";
-import { ResendVerificationButton } from "@/components/auth/resend-verification-button";
+import { continueWithGoogle } from "@/app/auth-actions";
 
 type Props = { mode: "login" | "register" };
 type ApiResult = {
-  data?: { email?: string };
+  data?: {
+    user?: {
+      email: string;
+      emailVerified: boolean;
+    };
+  };
   error?: { code?: string; message?: string };
 };
 
-export function AuthForm({ mode }: Props) {
+function authErrorMessage(code: string | null) {
+  switch (code) {
+    case "account_link_required":
+      return "An account already uses that email. Sign in with its password first, then continue with Google to securely link and verify it.";
+    case "already-linked":
+      return "This email is already linked to a different Google account. Sign in with the linked Google identity.";
+    case "google_email_required":
+      return "Sign in with your password, then continue with Google using the same verified email to activate your account.";
+    case "google_email_unverified":
+      return "Google could not confirm this email address. Choose a Google account with a verified email.";
+    case "google_email_mismatch":
+      return "Choose the same Google email as your password account. Sign out before using a different Google account.";
+    case "AccessDenied":
+      return "Google sign-in was cancelled or denied.";
+    case "Configuration":
+      return "Google sign-in is temporarily unavailable. Please try again later.";
+    case "OAuthCallback":
+    case "OAuthSignin":
+      return "Google sign-in could not be completed. Please try again.";
+    default:
+      return "";
+  }
+}
+
+function GoogleSubmitButton({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button className="google-button" type="submit" disabled={pending}>
+      <span className="google-mark" aria-hidden="true">G</span>
+      {pending ? "Connecting to Google…" : label}
+    </button>
+  );
+}
+
+export function AuthForm({
+  mode,
+  initialError,
+}: Props & { initialError?: string | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => authErrorMessage(initialError ?? null));
   const [verificationEmail, setVerificationEmail] = useState("");
-  const [registrationComplete, setRegistrationComplete] = useState<{
-    email: string;
-    emailSent: boolean;
-  } | null>(null);
+  const [registrationEmail, setRegistrationEmail] = useState("");
   const registering = mode === "register";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -45,30 +86,26 @@ export function AuthForm({ mode }: Props) {
       });
       const result = (await response.json()) as ApiResult;
       if (!response.ok) {
-        if (
-          registering &&
-          (result.error?.code === "EMAIL_DELIVERY_FAILED" ||
-            result.error?.code === "EMAIL_VERIFICATION_SETUP_FAILED")
-        ) {
-          setRegistrationComplete({
-            email: String(formData.get("email") ?? ""),
-            emailSent: false,
-          });
-          return;
-        }
-        if (!registering && result.error?.code === "EMAIL_NOT_VERIFIED") {
-          setVerificationEmail(String(formData.get("email") ?? ""));
-        }
         setMessage(result.error?.message ?? "Could not complete the request.");
         return;
       }
+
+      await signOut({ redirect: false });
       if (registering) {
-        setRegistrationComplete({
-          email: result.data?.email ?? String(formData.get("email") ?? ""),
-          emailSent: true,
-        });
+        const email = result.data?.user?.email ?? String(formData.get("email") ?? "");
+        setRegistrationEmail(email);
+        announceAuthChange();
         return;
       }
+
+      if (result.data?.user?.emailVerified !== true) {
+        setVerificationEmail(result.data?.user?.email ?? String(formData.get("email") ?? ""));
+        setMessage(
+          "Your password is correct, but this account still needs a verified email. Continue with Google using the same email to activate and link it.",
+        );
+        return;
+      }
+
       announceAuthChange();
       router.push("/dashboard");
       router.refresh();
@@ -81,29 +118,20 @@ export function AuthForm({ mode }: Props) {
     }
   }
 
-  if (registrationComplete) {
+  if (registrationEmail) {
     return (
       <section className="auth-card">
         <p className="section-kicker">Bishop PRML Academy</p>
-        <h1>Check your email</h1>
+        <h1>Account created</h1>
         <p className="auth-intro" role="status">
-          Your account has been created! Please check your email and click the
-          verification link to activate your Bishop PRML Academy account.
+          Your account for <strong>{registrationEmail}</strong> is ready. Continue
+          with Google using the same verified email to activate it.
         </p>
-        <p className="verification-address">
-          Verification email for <strong>{registrationComplete.email}</strong>
-        </p>
-        {!registrationComplete.emailSent && (
-          <p className="form-message" role="alert">
-            We could not send the first email. You can request another below.
-          </p>
-        )}
-        <ResendVerificationButton
-          email={registrationComplete.email}
-          startCooldown={registrationComplete.emailSent}
-        />
+        <form action={continueWithGoogle} className="google-auth-form">
+          <GoogleSubmitButton label="Continue with Google" />
+        </form>
         <p className="auth-switch">
-          Already verified? <Link href="/login">Sign in</Link>
+          Already have an account? <Link href="/login">Sign in</Link>
         </p>
       </section>
     );
@@ -118,6 +146,10 @@ export function AuthForm({ mode }: Props) {
           ? "Begin your journey to understanding artificial intelligence."
           : "Sign in to continue your learning journey."}
       </p>
+      <form action={continueWithGoogle} className="google-auth-form">
+        <GoogleSubmitButton label="Continue with Google" />
+      </form>
+      <div className="auth-divider" aria-hidden="true"><span>or use your password</span></div>
       <form className="auth-form" onSubmit={submit}>
         {registering && (
           <label>
@@ -154,17 +186,16 @@ export function AuthForm({ mode }: Props) {
             {message}
           </p>
         )}
-        {!registering && verificationEmail && (
-          <div className="verification-login-help">
-            <p>Verify this email address before signing in.</p>
-            <ResendVerificationButton email={verificationEmail} />
-          </div>
-        )}
         <button className="primary-button" type="submit" disabled={busy}>
           {busy ? "Please wait…" : registering ? "Create account" : "Sign in"}
           {!busy && <ArrowRight size={17} aria-hidden="true" />}
         </button>
       </form>
+      {!registering && verificationEmail && (
+        <form action={continueWithGoogle} className="google-auth-form">
+          <GoogleSubmitButton label="Continue with Google to activate" />
+        </form>
+      )}
       <p className="auth-switch">
         {registering ? "Already have an account?" : "New to the Academy?"}{" "}
         <Link href={registering ? "/login" : "/register"}>
@@ -172,16 +203,15 @@ export function AuthForm({ mode }: Props) {
         </Link>
       </p>
       <p className="recaptcha-note">
-        This site is protected by reCAPTCHA. Google’s{" "}
-        <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
-          Privacy Policy
-        </a>{" "}
-        and{" "}
-        <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">
-          Terms
-        </a>{" "}
-        apply.
+        Password authentication is protected by reCAPTCHA. Google sign-in uses
+        Google’s verified identity.
       </p>
+      {!registering && (
+        <p className="password-recovery-note">
+          Forgot your password? Use Google if it is linked to your account.
+          Password-only accounts require help from the Academy operator.
+        </p>
+      )}
     </section>
   );
 }

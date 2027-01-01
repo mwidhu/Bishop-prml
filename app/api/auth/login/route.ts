@@ -27,15 +27,11 @@ export async function POST(request: Request) {
     const user = await User.findOne({ email: body.email })
       .select("+passwordHash")
       .exec();
-    if (!user || !(await bcrypt.compare(body.password, user.passwordHash))) {
+    if (
+      !user?.passwordHash ||
+      !(await bcrypt.compare(body.password, user.passwordHash))
+    ) {
       throw new ApiError(401, "Email or password is incorrect.");
-    }
-    if (user.emailVerified !== true) {
-      throw new ApiError(
-        403,
-        "Please verify your email before signing in.",
-        "EMAIL_NOT_VERIFIED",
-      );
     }
 
     const safeUser = {
@@ -43,6 +39,8 @@ export async function POST(request: Request) {
       name: user.name,
       email: user.email,
       role: user.role as "student" | "instructor" | "admin",
+      emailVerified: user.emailVerified === true,
+      googleLinked: Boolean(user.googleSubject),
     };
     await createSession(safeUser);
     return json({ data: { user: safeUser } });

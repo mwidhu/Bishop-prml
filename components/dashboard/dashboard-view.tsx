@@ -3,8 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { signOut as authSignOut } from "next-auth/react";
+import { continueWithGoogle } from "@/app/auth-actions";
 
-type User = { id: string; name: string; email: string; role: string };
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  googleLinked: boolean;
+};
 type Enrollment = {
   id: string;
   status: string;
@@ -70,6 +78,7 @@ export function DashboardView() {
     setSigningOut(true);
     setError("");
     try {
+      await authSignOut({ redirect: false });
       const response = await fetch("/api/auth/logout", { method: "POST" });
       if (!response.ok) {
         const result = (await response.json()) as ApiResult<unknown>;
@@ -96,6 +105,13 @@ export function DashboardView() {
             <h1>Welcome, {user.name}.</h1>
             <div className="dashboard-actions">
               <Link className="outline-button" href="/courses">Explore courses</Link>
+              {!user.googleLinked && (
+                <form action={continueWithGoogle}>
+                  <button className="outline-button" type="submit">
+                    Link Google for recovery
+                  </button>
+                </form>
+              )}
               <button className="outline-button" onClick={logout} disabled={signingOut}>
                 {signingOut ? "Signing out…" : "Sign out"}
               </button>

@@ -1,105 +1,49 @@
 import "server-only";
 
-import { cookies } from "next/headers";
-import { SignJWT, jwtVerify } from "jose";
 import { createHash } from "node:crypto";
+import { auth } from "@/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { RateLimit, User } from "@/lib/models";
 import { isSameOriginRequest } from "@/lib/security-origin";
+import {
+  assertSessionConfiguration,
+  AuthConfigurationError,
+  clearSession,
+  createSession,
+  getLegacySessionUser,
+} from "@/lib/session";
 
-const SESSION_COOKIE = "bishop_session";
-const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
-
-export class AuthConfigurationError extends Error {
-  constructor() {
-    super("Authentication service is not configured.");
-    this.name = "AuthConfigurationError";
-  }
-}
-
-function sessionSecret() {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret || Buffer.byteLength(secret) < 32) {
-    throw new AuthConfigurationError();
-  }
-  return new TextEncoder().encode(secret);
-}
-
-export function assertSessionConfiguration() {
-  sessionSecret();
-}
+export { assertSessionConfiguration, AuthConfigurationError, clearSession, createSession };
 
 export type SafeUser = {
   id: string;
   name: string;
   email: string;
   role: "student" | "instructor" | "admin";
+  emailVerified: boolean;
+  googleLinked: boolean;
 };
 
-export async function createSession(user: SafeUser) {
-  const token = await new SignJWT({
-    name: user.name,
-    role: user.role,
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(user.id)
-    .setIssuer("bishop-prml")
-    .setAudience("bishop-prml-web")
-    .setIssuedAt()
-    .setExpirationTime(`${SESSION_DURATION_SECONDS}s`)
-    .sign(sessionSecret());
-
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_DURATION_SECONDS,
-  });
-}
-
-export async function clearSession() {
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
-}
-
 export async function getCurrentUser(): Promise<SafeUser | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
-  if (!token) return null;
-
-  const key = sessionSecret();
-  let subject: string;
-  try {
-    const { payload } = await jwtVerify(token, key, {
-      issuer: "bishop-prml",
-      audience: "bishop-prml-web",
-      algorithms: ["HS256"],
-    });
-    if (!payload.sub) return null;
-    subject = payload.sub;
-  } catch {
-    return null;
+  if (!process.env.AUTH_SECRET || Buffer.byteLength(process.env.AUTH_SECRET) < 32) {
+    throw new AuthConfigurationError();
   }
-
+  const session = await auth();
+  const subject = session?.user?.id;
+  if (!subject) return getLegacySessionUser();
   await connectToDatabase();
   const user = await User.findById(subject)
-    .select("name email role emailVerified")
+    .select("name email role emailVerified googleSubject")
     .lean();
-  if (!user || user.emailVerified !== true) return null;
+  if (!user) return null;
 
   return {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
     role: user.role,
+    emailVerified: user.emailVerified === true,
+    googleLinked: Boolean(user.googleSubject),
   };
 }
 
@@ -107,6 +51,13 @@ export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) {
     throw new ApiError(401, "Authentication required.");
+  }
+  if (!user.emailVerified) {
+    throw new ApiError(
+      403,
+      "Continue with Google to verify your email and activate your account.",
+      "EMAIL_NOT_VERIFIED",
+    );
   }
   return user;
 }

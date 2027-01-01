@@ -31,10 +31,10 @@ test("prefers the incoming Host over a forwarded deployment alias", () => {
 });
 
 test("uses a same-origin referrer when Origin is omitted", () => {
-  const request = new Request("https://internal.vercel.invalid/api/auth/resend-verification", {
+  const request = new Request("https://internal.vercel.invalid/api/auth/callback/google", {
     method: "POST",
     headers: {
-      referer: "https://bishop-prml.vercel.app/verify-email",
+      referer: "https://bishop-prml.vercel.app/login",
       "x-forwarded-host": "bishop-prml.vercel.app",
       "x-forwarded-proto": "https",
     },

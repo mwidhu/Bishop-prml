@@ -8,11 +8,7 @@ import { User } from "@/lib/models";
 import { errorResponse, json, readJson } from "@/lib/api";
 import { verifyRecaptcha } from "@/lib/recaptcha";
 import { registerSchema } from "@/lib/validation";
-import { assertEmailConfiguration } from "@/lib/email";
-import {
-  EmailVerificationSetupError,
-  issueVerificationEmail,
-} from "@/lib/email-verification";
+import { assertSessionConfiguration, createSession } from "@/lib/security";
 import bcrypt from "bcryptjs";
 
 export async function POST(request: Request) {
@@ -29,33 +25,46 @@ export async function POST(request: Request) {
 
     const existing = await User.exists({ email: body.email });
     if (existing) {
-      throw new ApiError(409, "An account with this email already exists.");
+      throw new ApiError(
+        409,
+        "An account with this email already exists. Sign in with your password or continue with Google.",
+      );
     }
 
-    assertEmailConfiguration();
+    assertSessionConfiguration();
     const passwordHash = await bcrypt.hash(body.password, 12);
-    const user = await User.create({
-      name: body.name,
-      email: body.email,
-      passwordHash,
-      emailVerified: false,
-      emailVerifiedAt: null,
-    });
     try {
-      await issueVerificationEmail({
-        id: user._id,
+      const user = await User.create({
+        name: body.name,
+        email: body.email,
+        passwordHash,
+        emailVerified: false,
+        emailVerifiedAt: null,
+      });
+      const safeUser = {
+        id: user._id.toString(),
         name: user.name,
         email: user.email,
-      });
+        role: user.role as "student" | "instructor" | "admin",
+        emailVerified: false,
+        googleLinked: false,
+      };
+      await createSession(safeUser);
+      return json({ data: { user: safeUser } }, 201);
     } catch (error) {
-      console.error(
-        "Initial email verification setup failed",
-        error instanceof Error ? error.name : "UnknownError",
-      );
-      throw new EmailVerificationSetupError();
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === 11000
+      ) {
+        throw new ApiError(
+          409,
+          "An account with this email already exists. Sign in with your password or continue with Google.",
+        );
+      }
+      throw error;
     }
-
-    return json({ data: { email: user.email } }, 201);
   } catch (error) {
     return errorResponse(error);
   }

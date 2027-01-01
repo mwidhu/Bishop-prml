@@ -8,9 +8,10 @@ const UserSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
     email: { type: String, required: true, lowercase: true, trim: true },
-    passwordHash: { type: String, required: true, select: false },
+    passwordHash: { type: String, select: false },
     emailVerified: { type: Boolean, default: false, required: true },
     emailVerifiedAt: { type: Date, default: null },
+    googleSubject: { type: String, default: undefined },
     role: {
       type: String,
       enum: ["student", "instructor", "admin"],
@@ -25,19 +26,7 @@ const UserSchema = new Schema(
   { timestamps: true, collection: "users" },
 );
 UserSchema.index({ email: 1 }, { unique: true });
-
-const EmailVerificationTokenSchema = new Schema(
-  {
-    userId: { type: ObjectId, ref: "User", required: true },
-    tokenHash: { type: String, required: true },
-    expiresAt: { type: Date, required: true },
-    createdAt: { type: Date, default: Date.now, required: true },
-  },
-  { collection: "email_verification_tokens", timestamps: false },
-);
-EmailVerificationTokenSchema.index({ userId: 1 }, { unique: true });
-EmailVerificationTokenSchema.index({ tokenHash: 1 }, { unique: true });
-EmailVerificationTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+UserSchema.index({ googleSubject: 1 }, { unique: true, sparse: true });
 
 const CourseSchema = new Schema(
   {
@@ -216,13 +205,6 @@ RateLimitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export const User =
   mongoose.models.User ?? mongoose.model("User", UserSchema, "users");
-export const EmailVerificationToken =
-  mongoose.models.EmailVerificationToken ??
-  mongoose.model(
-    "EmailVerificationToken",
-    EmailVerificationTokenSchema,
-    "email_verification_tokens",
-  );
 export const Course =
   mongoose.models.Course ?? mongoose.model("Course", CourseSchema, "courses");
 export const Lesson =
