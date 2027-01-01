@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  DONATION_MAX_AMOUNT,
+  DONATION_MIN_AMOUNT,
+} from "@/lib/donation-core";
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -16,6 +20,30 @@ export const loginSchema = z.object({
 export const enrollmentSchema = z.object({
   courseId: z.string().regex(/^[a-f\d]{24}$/i),
 });
+
+const optionalContactEmail = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().trim().email().max(254).optional(),
+);
+
+const optionalContactPhone = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().trim().min(7).max(30).regex(/^[+\d() .-]+$/).optional(),
+);
+
+export const donationSchema = z
+  .object({
+    amount: z.number().int().min(DONATION_MIN_AMOUNT).max(DONATION_MAX_AMOUNT),
+    idempotencyKey: z.uuid(),
+    email: optionalContactEmail,
+    phone: optionalContactPhone,
+    firstName: z.string().trim().max(80).optional(),
+    lastName: z.string().trim().max(80).optional(),
+  })
+  .refine((value) => value.email || value.phone, {
+    message: "Provide an email address or phone number for Pesapal checkout.",
+    path: ["email"],
+  });
 
 export const progressSchema = z.object({
   courseId: z.string().regex(/^[a-f\d]{24}$/i),

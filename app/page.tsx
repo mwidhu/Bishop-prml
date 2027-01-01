@@ -407,6 +407,23 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="support-home-section">
+        <div className="section-shell support-home-shell">
+          <div className="support-home-copy">
+            <p className="section-kicker">Keep AI learning open</p>
+            <h2>Help more people understand the technology shaping our future.</h2>
+            <p>
+              Your voluntary support helps sustain free learning materials,
+              visual explanations and practical exploration for curious minds.
+            </p>
+          </div>
+          <Link className="support-home-button" href="/support">
+            Support the Academy
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
       <section className="cta-section">
         <div className="cta-shell">
           <div>

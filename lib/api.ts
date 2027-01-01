@@ -13,6 +13,10 @@ import {
   DatabaseSeedError,
   DatabaseUnavailableError,
 } from "@/lib/mongodb";
+import {
+  PesapalConfigurationError,
+  PesapalRequestError,
+} from "@/lib/pesapal";
 
 export { ApiError, assertSameOrigin };
 
@@ -46,6 +50,23 @@ export function errorResponse(error: unknown) {
     return json(
       { error: { code: "AUTH_CONFIGURATION", message: error.message } },
       503,
+    );
+  }
+  if (error instanceof PesapalConfigurationError) {
+    return json(
+      { error: { code: "PAYMENT_CONFIGURATION", message: error.message } },
+      503,
+    );
+  }
+  if (error instanceof PesapalRequestError) {
+    return json(
+      {
+        error: {
+          code: "PAYMENT_PROVIDER_UNAVAILABLE",
+          message: "The payment provider could not process the request. Please try again.",
+        },
+      },
+      502,
     );
   }
   if (error instanceof ApiError || error instanceof RecaptchaError) {

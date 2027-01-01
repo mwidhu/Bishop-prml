@@ -1,6 +1,10 @@
 import "server-only";
 
 import mongoose, { Schema } from "mongoose";
+import {
+  DONATION_MAX_AMOUNT,
+  DONATION_MIN_AMOUNT,
+} from "@/lib/donation-core";
 
 const { ObjectId } = Schema.Types;
 
@@ -101,6 +105,40 @@ const EnrollmentSchema = new Schema(
 );
 EnrollmentSchema.index({ userId: 1, courseId: 1 }, { unique: true });
 EnrollmentSchema.index({ userId: 1, enrolledAt: -1 });
+
+const PaymentSchema = new Schema(
+  {
+    userId: { type: ObjectId, ref: "User", default: null },
+    purpose: { type: String, enum: ["donation"], required: true },
+    merchantReference: { type: String, required: true, unique: true },
+    idempotencyKeyHash: { type: String, required: true, unique: true, select: false },
+    receiptTokenHash: { type: String, required: true, select: false },
+    orderTrackingId: { type: String, default: undefined, unique: true, sparse: true },
+    redirectUrl: { type: String, default: undefined, select: false },
+    submissionLeaseUntil: { type: Date, default: null, select: false },
+    amount: {
+      type: Number,
+      min: DONATION_MIN_AMOUNT,
+      max: DONATION_MAX_AMOUNT,
+      required: true,
+    },
+    currency: { type: String, enum: ["UGX"], required: true },
+    paymentProvider: { type: String, enum: ["pesapal"], required: true },
+    paymentMethod: { type: String, default: null, maxlength: 80 },
+    status: {
+      type: String,
+      enum: ["PENDING", "COMPLETED", "FAILED", "REVERSED"],
+      default: "PENDING",
+      required: true,
+    },
+    confirmationCode: { type: String, default: null, maxlength: 120 },
+    failureReason: { type: String, default: null, maxlength: 240 },
+    completedAt: { type: Date, default: null },
+  },
+  { timestamps: true, collection: "payments" },
+);
+PaymentSchema.index({ userId: 1, createdAt: -1 });
+PaymentSchema.index({ status: 1, createdAt: -1 });
 
 const ProgressSchema = new Schema(
   {
@@ -215,6 +253,8 @@ export const LearningPath =
 export const Enrollment =
   mongoose.models.Enrollment ??
   mongoose.model("Enrollment", EnrollmentSchema, "enrollments");
+export const Payment =
+  mongoose.models.Payment ?? mongoose.model("Payment", PaymentSchema, "payments");
 export const Progress =
   mongoose.models.Progress ??
   mongoose.model("Progress", ProgressSchema, "progress");

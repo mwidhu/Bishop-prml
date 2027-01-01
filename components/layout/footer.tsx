@@ -31,6 +31,7 @@ export function Footer() {
             <Link href="/laboratories">Laboratory</Link>
             <Link href="/dashboard">Dashboard</Link>
             <Link href="/about">About</Link>
+            <Link href="/support">Support the Academy</Link>
           </div>
           <div>
             <h2>Reference</h2>
